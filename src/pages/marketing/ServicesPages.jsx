@@ -95,7 +95,7 @@ export function ServiceDetailPage() {
               <h2 style={{ fontSize: '1.25rem', marginBottom: 12 }}>What Quickupp Provides</h2>
               <ul className="audit-checklist">
                 {(svc.offerTable || []).map((o) => (
-                  <li key={o.name}><strong>{o.name}:</strong> {o.desc}</li>
+                  <li key={o.name}><span><strong>{o.name}:</strong> {o.desc}</span></li>
                 ))}
               </ul>
             </div>
