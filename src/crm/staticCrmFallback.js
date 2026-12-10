@@ -233,7 +233,7 @@ export async function handleStaticApi(path, opts = {}) {
       user: { id: user.id, email: user.email, full_name: user.full_name, mfa_enabled: user.mfa_enabled, platform_role_id: user.platform_role_id },
       memberships: userMems,
       active_context: buildContext(st, activeMem, user),
-      plans: STATIC_CATALOG.plans,
+      plans: Object.fromEntries(STATIC_CATALOG.plans.map((p) => [p.id, p])),
     }, 200);
   }
   if (cleanPath === '/api/auth/switch-tenant' && method === 'POST') {
@@ -250,14 +250,20 @@ export async function handleStaticApi(path, opts = {}) {
   if (cleanPath === '/api/modules/M01/dashboard') {
     const tLeads = st.leads.filter((l) => l.tenant_id === activeTid);
     const tRecs = st.records.filter((r) => r.tenant_id === activeTid);
+    const stageMap = {};
+    tLeads.forEach((l) => {
+      const k = l.stage || 'New';
+      stageMap[k] = (stageMap[k] || 0) + 1;
+    });
+    const modMap = {};
+    tRecs.forEach((r) => {
+      modMap[r.module_code] = (modMap[r.module_code] || 0) + 1;
+    });
     return jsonResp({
-      summary: {
-        total_leads: tLeads.length,
-        qualified_leads: tLeads.filter((l) => ['Qualified', 'Proposal Sent', 'Converted'].includes(l.stage)).length,
-        pipeline_value_inr: tLeads.reduce((s, l) => s + Number(l.estimated_value || 0), 0) + tRecs.filter((r) => r.module_code === 'M04').reduce((s, r) => s + Number(r.amount || 0), 0),
-        open_approvals: tRecs.filter((r) => r.module_code === 'M10' && r.status === 'Pending Approval').length,
-        active_users: st.memberships.filter((m) => m.tenant_id === activeTid && m.is_active).length,
-      },
+      scope: activeMem?.scope || 'all',
+      lead_total: tLeads.length,
+      stages: Object.entries(stageMap).map(([stage, cnt]) => ({ stage, cnt })),
+      module_counts: modMap,
       alerts: {
         new_leads: tLeads.filter((l) => l.stage === 'New').length,
         pending_approvals: tRecs.filter((r) => r.module_code === 'M10' && r.status === 'Pending Approval').length,
@@ -265,6 +271,9 @@ export async function handleStaticApi(path, opts = {}) {
         due_invoices: tRecs.filter((r) => r.module_code === 'M14' && !['Paid', 'Completed'].includes(r.status)).length,
       },
     }, 200);
+  }
+  if (cleanPath === '/api/tenant/audit-logs') {
+    return jsonResp({ logs: st.audit_logs.slice(0, 25) }, 200);
   }
 
   if (cleanPath === '/api/modules/M02/leads') {

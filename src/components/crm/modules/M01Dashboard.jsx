@@ -19,7 +19,9 @@ export default function M01Dashboard({ apiCall, meData, catalog, onNavigateModul
 
   if (!dash) return <div className="crm-panel">Loading Command Center...</div>;
   const ctx = meData.active_context;
-  const plan = meData.plans[ctx.membership.plan_id];
+  const plan = meData.plans?.[ctx.membership.plan_id]
+    || catalog?.plans?.find((p) => p.id === ctx.membership.plan_id)
+    || { name: ctx.membership.plan_id || 'Workspace', max_seats: 20, max_branches: 3 };
   const stages = dash.stages || [];
   const maxStage = Math.max(1, ...stages.map((s) => s.cnt));
   const modEntries = Object.entries(dash.module_counts || {});
