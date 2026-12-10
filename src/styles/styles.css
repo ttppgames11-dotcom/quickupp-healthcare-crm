@@ -447,15 +447,33 @@ img, svg {
 
 @media (max-width: 1060px) {
   .nav-links,
-  .header-phone {
+  .header-phone,
+  .header-nav-contact {
     display: none;
   }
   .mobile-menu-toggle {
     display: inline-flex;
+    flex-shrink: 0;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .header-inner {
+    gap: 12px;
+  }
+  .brand-logo {
+    min-width: 0;
+    gap: 9px;
+  }
+  .brand-logo__mark {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-logo__name {
+    font-size: 0.96rem;
+  }
+  .brand-logo__tag,
+  .header-crm-btn,
   .header-actions .btn--sm {
     display: none;
   }
@@ -465,9 +483,9 @@ img, svg {
 .mobile-drawer {
   position: fixed;
   inset: var(--header-height) 0 0 0;
-  background: rgba(6, 20, 40, 0.45);
+  background: rgba(6, 20, 40, 0.55);
   backdrop-filter: blur(4px);
-  z-index: 89;
+  z-index: 120;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -480,12 +498,16 @@ img, svg {
 
 .mobile-drawer__panel {
   background: #FFFFFF;
-  padding: 24px;
+  padding: 20px 22px 28px;
+  max-height: calc(100vh - var(--header-height));
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mobile-drawer__link {

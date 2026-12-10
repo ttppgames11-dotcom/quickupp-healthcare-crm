@@ -183,17 +183,26 @@ export default function SiteLayout({ activeNav = 'home', heroTransparent = false
               onClick={() => setDrawerOpen((v) => !v)}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
+                {drawerOpen ? (
+                  <>
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
+                  </>
+                )}
               </svg>
             </button>
           </div>
         </div>
       </header>
 
-      <div id="mobile-drawer" className={`mobile-drawer ${drawerOpen ? 'is-open' : ''}`} aria-hidden={!drawerOpen}>
-        <div className="mobile-drawer__panel">
+      <div id="mobile-drawer" className={`mobile-drawer ${drawerOpen ? 'is-open' : ''}`} aria-hidden={!drawerOpen} onClick={() => setDrawerOpen(false)}>
+        <div className="mobile-drawer__panel" onClick={(e) => e.stopPropagation()}>
           <Link to="/" className="mobile-drawer__link" onClick={() => setDrawerOpen(false)}>Home</Link>
           <Link to="/services" className="mobile-drawer__link" onClick={() => setDrawerOpen(false)}>Services</Link>
           <Link to="/industries" className="mobile-drawer__link" onClick={() => setDrawerOpen(false)}>Industries</Link>
