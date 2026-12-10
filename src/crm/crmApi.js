@@ -38,19 +38,24 @@ export async function crmFetch(path, opts = {}) {
     headers['Authorization'] = `Bearer ${tok}`;
   }
 
-  if (forceStaticMode && !API_BASE) {
+  if (!API_BASE && (forceStaticMode || tok.startsWith('st_'))) {
+    forceStaticMode = true;
     return handleStaticApi(path, { ...opts, headers });
   }
 
   try {
     const targetUrl = API_BASE ? `${API_BASE}${path}` : path;
     const resp = await fetch(targetUrl, { ...opts, headers });
-    const isBootstrapEndpoint =
-      path.startsWith('/api/auth/') ||
-      path === '/api/crm/catalog' ||
-      path === '/api/public/enquiry' ||
-      path === '/api/modules/M01/dashboard';
-    if (!API_BASE && isBootstrapEndpoint && (resp.status === 404 || resp.status === 405)) {
+    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+    const isHtmlFallback = ct.includes('text/html');
+    const isMissingApi =
+      (path.startsWith('/api/auth/') ||
+        path === '/api/crm/catalog' ||
+        path === '/api/public/enquiry' ||
+        path === '/api/modules/M01/dashboard') &&
+      (resp.status === 404 || resp.status === 405);
+
+    if (!API_BASE && (isHtmlFallback || isMissingApi)) {
       forceStaticMode = true;
       return handleStaticApi(path, { ...opts, headers });
     }
