@@ -40,7 +40,7 @@ function serveRootAssetsPlugin() {
 
 export default defineConfig({
   plugins: [react(), serveRootAssetsPlugin()],
-  publicDir: false,
+  publicDir: 'public',
   server: {
     port: 5173,
     proxy: {
