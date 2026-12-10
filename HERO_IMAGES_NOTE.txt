@@ -1,0 +1,9 @@
+﻿# Hero Images Added to Site
+
+The following hero images are now available:
+
+1. hero-free-audit.png - Use in FreeAuditPage
+2. hero-book-call.png - Use in BookCallPage  
+3. hero-contact-us.png - Use in ContactPage
+
+These can be added as background images or featured images in the hero sections.
